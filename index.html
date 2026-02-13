@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Church Without Curtains | Grace Community Church</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&display=swap');
+        
+        body { font-family: 'Inter', sans-serif; }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #0ea5e9; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #0284c7; }
+
+        .grace-blue { color: #009FE3; }
+        .bg-grace-blue { background-color: #009FE3; }
+        
+        /* Animation Classes */
+        .fade-in-section {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+            will-change: opacity, visibility;
+        }
+        .fade-in-section.is-visible {
+            opacity: 1;
+            transform: none;
+        }
+
+        .flip-card {
+            background-color: transparent;
+            perspective: 1000px;
+        }
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+        .flip-card.flipped .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+        .flip-card-front, .flip-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border-radius: 0.75rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 1.5rem;
+        }
+        .flip-card-back {
+            transform: rotateY(180deg);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+        const { 
+            Smartphone, Brain, Shield, Church, Calendar, AlertTriangle, 
+            Heart, Users, Gamepad2, ShoppingBag, TrendingUp, Lock, 
+            Zap, Activity, Anchor, Sun, ArrowRight, Menu, X, CheckCircle 
+        } = lucide;
+
+        // --- Components ---
+
+        const Section = ({ children, className = "", id = "" }) => {
+            const domRef = useRef();
+            const [isVisible, setVisible] = useState(false);
+
+            useEffect(() => {
+                const observer = new IntersectionObserver(entries => {
+                    entries.forEach(entry => setVisible(entry.isIntersecting));
+                });
+                observer.observe(domRef.current);
+                return () => observer.disconnect();
+            }, []);
+
+            return (
+                <section 
+                    id={id}
+                    ref={domRef} 
+                    className={`fade-in-section ${isVisible ? 'is-visible' : ''} py-16 md:py-24 px-4 ${className}`}
+                >
+                    <div className="max-w-6xl mx-auto">
+                        {children}
+                    </div>
+                </section>
+            );
+        };
+
+        const TrapCard = ({ trap }) => {
+            const [isFlipped, setIsFlipped] = useState(false);
+
+            return (
+                <div 
+                    className={`flip-card h-80 w-full cursor-pointer group`} 
+                    onClick={() => setIsFlipped(!isFlipped)}
+                >
+                    <div className={`flip-card-inner shadow-xl rounded-xl ${isFlipped ? 'flipped' : ''}`}>
+                        {/* Front */}
+                        <div className="flip-card-front bg-white border border-slate-200">
+                            <div className="p-4 bg-indigo-50 rounded-full text-indigo-600 mb-4">
+                                {trap.icon}
+                            </div>
+                            <h3 className="text-xl font-bold text-slate-800 mb-2">{trap.title}</h3>
+                            <p className="text-sm text-slate-600 mb-4">{trap.stat}</p>
+                            <div className="mt-auto">
+                                <span className="text-xs font-bold text-indigo-500 uppercase tracking-wide">Brain Trigger</span>
+                                <p className="text-sm font-medium text-slate-800">{trap.trigger}</p>
+                            </div>
+                            <p className="absolute bottom-4 text-xs text-slate-400 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                                Tap to see Strategy <ArrowRight size={12}/>
+                            </p>
+                        </div>
+
+                        {/* Back */}
+                        <div className="flip-card-back bg-slate-800 text-white">
+                            <h4 className="text-lg font-bold text-indigo-300 mb-4">The Strategy</h4>
+                            
+                            <div className="text-left w-full space-y-3">
+                                <div>
+                                    <span className="text-xs font-bold text-indigo-400 uppercase">Parent</span>
+                                    <p className="text-sm text-slate-300 leading-tight">{trap.parentStrategy}</p>
+                                </div>
+                                <div className="border-t border-slate-600 pt-2">
+                                    <span className="text-xs font-bold text-emerald-400 uppercase">Church</span>
+                                    <p className="text-sm text-slate-300 leading-tight">{trap.churchStrategy}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const App = () => {
+            // Data
+            const traps = [
+                {
+                    title: "Social Media",
+                    icon: <Smartphone size={32} />,
+                    stat: "82% of Gen Z adults acknowledge dependency.",
+                    trigger: "Social Validation (Dopamine from likes)",
+                    parentStrategy: "Teach 'Digital Hygiene' by banning phones in bedrooms to stop late-night comparison loops.",
+                    churchStrategy: "Address the 'Shame Cycle' by modeling vulnerability from the pulpit."
+                },
+                {
+                    title: "Online Pornography",
+                    icon: <Lock size={32} />,
+                    stat: "Creates intimacy disorders and shame.",
+                    trigger: "Hyper-stimulation (Unnatural novelty)",
+                    parentStrategy: "Move from 'Manager to Mentor'. Discuss why purity matters rather than just setting filters.",
+                    churchStrategy: "Create 'No Judgment Zones' where men and women can trade secrecy for safety."
+                },
+                {
+                    title: "Video Gaming",
+                    icon: <Gamepad2 size={32} />,
+                    stat: "16% of adolescent boys are at risk.",
+                    trigger: "Variable Rewards ('Just one more level')",
+                    parentStrategy: "Enforce 'Public Spaces Only' for consoles.",
+                    churchStrategy: "Encourage youth to use their gaming skills for real-world service."
+                },
+                {
+                    title: "Online Gambling",
+                    icon: <TrendingUp size={32} />,
+                    stat: "Fastest-growing trap due to sports betting.",
+                    trigger: "Intermittent Reinforcement (The 'Near Miss')",
+                    parentStrategy: "Monitor sports betting apps, the fastest-growing entry point for young men.",
+                    churchStrategy: "Provide financial stewardship classes to help those in debt."
+                },
+                {
+                    title: "Compulsive Shopping",
+                    icon: <ShoppingBag size={32} />,
+                    stat: "23% use it as primary stress-coping.",
+                    trigger: "Stress-Coping (Numbing anxiety)",
+                    parentStrategy: "Model finding joy in 'Analog Anchors' like puzzles or walking.",
+                    churchStrategy: "Focus on 'Holistic View' recoveryÑtreating the stress, not just the spending."
+                },
+                {
+                    title: "Doomscrolling",
+                    icon: <AlertTriangle size={32} />,
+                    stat: "48% use it to 'vent' anxiety.",
+                    trigger: "Outrage Loop (Wired for threats)",
+                    parentStrategy: "Practice 'Silence' during commutes to de-escalate chronic stress.",
+                    churchStrategy: "Encourage 'First 15' minutes in Scripture to ground the soul."
+                }
+            ];
+
+            const essentials = [
+                { id: 1, title: "Gather", shift: "Solitary Scrolling ? Corporate Worship", icon: <Users />, desc: "We prioritize gathering with the church body. Instead of watching a service through a screen where we can easily hide, we show up in person to praise God and learn alongside others." },
+                { id: 2, title: "Connect", shift: "Isolation ? Intentional Community", icon: <Heart />, desc: "True connection happens in C-Groups, where we trade secrecy for safety. We share our digital battles openly because we know that being known is the first step toward being healed." },
+                { id: 3, title: "Serve", shift: "Self-Indulgence ? Purposeful Action", icon: <Activity />, desc: "Digital traps often make us self-absorbed. When we serve, we use our God-given strengths to prefer others, finding 'fruitful achievement' that games can only mimic." },
+                { id: 4, title: "Influence", shift: "Curated Feed ? Authentic Life", icon: <Sun />, desc: "Our influence isn't measured by followers, but by how we 'do life' with others. Our neighbors see a life that reflects JesusÑone that is obvious, honest, and filled with integrity." },
+                { id: 5, title: "Devotion", shift: "Digital Noise ? First 15", icon: <Church />, desc: "We pause to listen to God. By spending quality time in the Word before we ever touch an app, we allow Scripture to shape our minds and re-level our dopamine see-saw." },
+                { id: 6, title: "Generosity", shift: "Consumption ? Open-Handed", icon: <Heart />, desc: "A renewed life is marked by generosity. We manage our finances and our hours in a way that is pleasing to God, recognizing that everything we have is His." },
+            ];
+
+            const [activeEssential, setActiveEssential] = useState(0);
+
+            return (
+                <div className="overflow-x-hidden">
+                    
+                    {/* --- HEADER / HERO --- */}
+                    <header className="bg-white border-b border-slate-100 sticky top-0 z-50">
+                        <div className="max-w-6xl mx-auto px-4 h-20 flex items-center justify-between">
+                            <img src="grace-logo-color (1).png" alt="Grace Community Church" className="h-12 object-contain" />
+                            <nav className="hidden md:flex gap-6 text-sm font-semibold text-slate-600">
+                                <a href="#vision" className="hover:text-indigo-600">The Vision</a>
+                                <a href="#science" className="hover:text-indigo-600">The Science</a>
+                                <a href="#traps" className="hover:text-indigo-600">The Traps</a>
+                                <a href="#lent" className="hover:text-indigo-600">Lent 2026</a>
+                                <a href="#essentials" className="hover:text-indigo-600">New Normal</a>
+                            </nav>
+                        </div>
+                    </header>
+
+                    {/* --- HERO SECTION --- */}
+                    <div className="relative bg-gradient-to-br from-slate-900 to-indigo-900 text-white py-24 px-4 text-center overflow-hidden">
+                        <div className="absolute top-0 left-0 w-full h-full opacity-10">
+                             <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+                                <defs>
+                                    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+                                        <path d="M 40 0 L 0 0 0 40" fill="none" stroke="white" strokeWidth="1"/>
+                                    </pattern>
+                                </defs>
+                                <rect width="100%" height="100%" fill="url(#grid)" />
+                            </svg>
+                        </div>
+                        <div className="relative z-10 max-w-4xl mx-auto">
+                            <span className="inline-block py-1 px-3 rounded-full bg-indigo-500/30 border border-indigo-400 text-indigo-200 text-sm font-bold mb-6 tracking-wide">
+                                DIGITAL FREEDOM THROUGH SCIENCE & FAITH
+                            </span>
+                            <h1 className="text-5xl md:text-7xl font-extrabold mb-6 tracking-tight leading-tight">
+                                A Church Without <br/> <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-emerald-400">Curtains</span>
+                            </h1>
+                            <p className="text-xl md:text-2xl text-slate-300 max-w-2xl mx-auto mb-10 leading-relaxed">
+                                Moving from Secrecy to Safety. A guide to stepping out from behind the screen and walking faithfully in community.
+                            </p>
+                            <a href="#vision" className="inline-flex items-center gap-2 bg-white text-indigo-900 px-8 py-4 rounded-full font-bold text-lg hover:bg-indigo-50 transition-colors shadow-lg">
+                                Start The Journey <ArrowRight />
+                            </a>
+                        </div>
+                    </div>
+
+                    {/* --- SECTION 1: THE PROBLEM (CURTAINS) --- */}
+                    <Section id="vision">
+                        <div className="grid md:grid-cols-2 gap-12 items-center">
+                            <div>
+                                <h2 className="text-3xl md:text-4xl font-bold text-slate-800 mb-6">
+                                    Why "No Curtains"?
+                                </h2>
+                                <p className="text-lg text-slate-600 mb-6 leading-relaxed">
+                                    At Grace Community Church, we value integrity above all else. But in our digital lives, many of us live behind heavy curtains of secrecy, shame, and isolation.
+                                </p>
+                                <div className="bg-indigo-50 border-l-4 border-indigo-500 p-6 rounded-r-lg mb-6">
+                                    <p className="text-indigo-900 font-medium italic text-lg">
+                                        "You cannot walk faithfully with Jesus in isolation."
+                                    </p>
+                                </div>
+                                <p className="text-slate-600">
+                                    We treat our screens as private worlds. But addiction thrives in the dark. We see this not just as a lack of willpower, but as a dual battle: a <strong className="text-indigo-600">Battle for the Mind</strong> (Biological) and a <strong className="text-emerald-600">Battle for the Spirit</strong> (Spiritual).
+                                </p>
+                            </div>
+                            <div className="bg-white p-8 rounded-2xl shadow-xl border border-slate-100">
+                                <h3 className="text-xl font-bold text-slate-800 mb-4 flex items-center gap-2">
+                                    <Shield className="text-emerald-500" />
+                                    Safety Over Secrecy
+                                </h3>
+                                <ul className="space-y-4">
+                                    <li className="flex items-start gap-3">
+                                        <div className="bg-red-100 p-2 rounded-full text-red-600 mt-1"><X size={16}/></div>
+                                        <div>
+                                            <strong className="block text-slate-800">The Shame Cycle</strong>
+                                            <span className="text-sm text-slate-500">People withdraw because they believe, "If they knew, they wouldn't love me."</span>
+                                        </div>
+                                    </li>
+                                    <li className="flex items-start gap-3">
+                                        <div className="bg-blue-100 p-2 rounded-full text-blue-600 mt-1"><Users size={16}/></div>
+                                        <div>
+                                            <strong className="block text-slate-800">No Judgment Zones</strong>
+                                            <span className="text-sm text-slate-500">When leaders share struggles, the power of secrecy is broken.</span>
+                                        </div>
+                                    </li>
+                                    <li className="flex items-start gap-3">
+                                        <div className="bg-emerald-100 p-2 rounded-full text-emerald-600 mt-1"><CheckCircle size={16}/></div>
+                                        <div>
+                                            <strong className="block text-slate-800">Holistic Healing</strong>
+                                            <span className="text-sm text-slate-500">We treat the biological chemistry and the spiritual idolatry together.</span>
+                                        </div>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </Section>
+
+                    {/* --- SECTION 2: THE SCIENCE --- */}
+                    <Section id="science" className="bg-slate-100">
+                        <div className="text-center max-w-3xl mx-auto mb-16">
+                            <span className="text-indigo-600 font-bold tracking-wider uppercase text-sm">The Science of Hope</span>
+                            <h2 className="text-3xl md:text-5xl font-extrabold text-slate-900 mt-2 mb-6">Your Brain is Plastic, Not Permanent</h2>
+                            <p className="text-lg text-slate-600">
+                                God didn't just give us a spirit; He gave us a brain designed for <em>renewal</em>.
+                            </p>
+                        </div>
+
+                        <div className="grid md:grid-cols-2 gap-8 mb-16">
+                            {/* Neuroplasticity Visual */}
+                            <div className="bg-white p-8 rounded-2xl shadow-sm hover:shadow-md transition-shadow">
+                                <div className="flex items-center gap-3 mb-4">
+                                    <Brain className="text-indigo-500 w-8 h-8" />
+                                    <h3 className="text-2xl font-bold text-slate-800">Neuroplasticity</h3>
+                                </div>
+                                <div className="space-y-6">
+                                    <div>
+                                        <h4 className="font-bold text-slate-700 mb-2">The Path in the Grass</h4>
+                                        <p className="text-slate-600 text-sm">
+                                            Think of your brain like a field. Every time you check your phone, you walk down a path. The more you do it, the more "paved" it becomes.
+                                        </p>
+                                    </div>
+                                    <div>
+                                        <h4 className="font-bold text-slate-700 mb-2">The Overgrowth</h4>
+                                        <p className="text-slate-600 text-sm">
+                                            When you stop using digital traps, those paths aren't used. The grass grows back. The brain builds new paths toward healthier joys.
+                                        </p>
+                                    </div>
+                                    <div className="p-4 bg-indigo-50 rounded-lg text-indigo-800 text-sm font-medium">
+                                        Romans 12:2 calls this "The Renewing of the Mind."
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Dopamine See-Saw Visual */}
+                            <div className="bg-white p-8 rounded-2xl shadow-sm hover:shadow-md transition-shadow">
+                                <div className="flex items-center gap-3 mb-4">
+                                    <Activity className="text-pink-500 w-8 h-8" />
+                                    <h3 className="text-2xl font-bold text-slate-800">The Dopamine See-Saw</h3>
+                                </div>
+                                <div className="relative h-48 bg-slate-50 rounded-xl mb-4 flex items-center justify-center p-4 border border-slate-100">
+                                    {/* Visual Representation */}
+                                    <div className="relative w-full max-w-xs">
+                                        <div className="h-1 bg-slate-300 w-full rounded relative">
+                                            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-4 h-4 bg-slate-800 rounded-full"></div>
+                                            {/* See Saw Bar */}
+                                            <div className="absolute top-1/2 left-0 w-full h-2 bg-gradient-to-r from-indigo-400 to-pink-400 rounded transition-transform duration-1000 transform -rotate-6 origin-center"></div>
+                                        </div>
+                                        <div className="flex justify-between mt-8 text-xs font-bold uppercase tracking-wide">
+                                            <span className="text-indigo-500">Pain/Boredom</span>
+                                            <span className="text-pink-500">Pleasure/High</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <p className="text-slate-600 text-sm">
+                                    When you flood the brain with pleasure (dopamine), it tilts toward pain (anxiety) to balance out. Eventually, you need the phone just to feel "normal."
+                                </p>
+                            </div>
+                        </div>
+                    </Section>
+
+                    {/* --- SECTION 3: THE 6 DIGITAL TRAPS --- */}
+                    <Section id="traps">
+                        <div className="text-center mb-12">
+                            <h2 className="text-4xl font-bold text-slate-800 mb-4">The 6 Digital Traps</h2>
+                            <p className="text-slate-500">Tap a card to reveal the Trigger & Strategy.</p>
+                        </div>
+                        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                            {traps.map((trap, idx) => (
+                                <TrapCard key={idx} trap={trap} />
+                            ))}
+                        </div>
+                    </Section>
+
+                    {/* --- SECTION 4: HOLISTIC ROADMAP --- */}
+                    <Section className="bg-slate-900 text-white">
+                        <div className="grid md:grid-cols-2 gap-16 items-start">
+                            <div>
+                                <h2 className="text-3xl font-bold mb-6 text-white">The Escalator Approach for Parents</h2>
+                                <div className="space-y-6">
+                                    <div className="flex gap-4">
+                                        <div className="w-12 h-12 rounded-full bg-indigo-600 flex items-center justify-center font-bold text-xl">1</div>
+                                        <div>
+                                            <h4 className="font-bold text-xl text-indigo-200">Protector Role (5-11)</h4>
+                                            <p className="text-slate-400 text-sm mt-1">No private devices. Focus on sensory and physical play.</p>
+                                        </div>
+                                    </div>
+                                    <div className="flex gap-4">
+                                        <div className="w-12 h-12 rounded-full bg-indigo-600 flex items-center justify-center font-bold text-xl">2</div>
+                                        <div>
+                                            <h4 className="font-bold text-xl text-indigo-200">Trainer Role (12-14)</h4>
+                                            <p className="text-slate-400 text-sm mt-1">Public spaces only. Teach digital hygiene. No phones in bedrooms.</p>
+                                        </div>
+                                    </div>
+                                    <div className="flex gap-4">
+                                        <div className="w-12 h-12 rounded-full bg-indigo-600 flex items-center justify-center font-bold text-xl">3</div>
+                                        <div>
+                                            <h4 className="font-bold text-xl text-indigo-200">Mentor Role (15-18)</h4>
+                                            <p className="text-slate-400 text-sm mt-1">Collaborative limits. Focus on the "why" to build self-regulation.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div className="bg-slate-800 p-8 rounded-2xl border border-slate-700">
+                                <div className="flex items-center gap-3 mb-6">
+                                    <Zap className="text-yellow-400" />
+                                    <h3 className="text-2xl font-bold">The #1 Tool: Kitchen Charging Rule</h3>
+                                </div>
+                                <p className="text-slate-300 mb-6 leading-relaxed">
+                                    All devicesÑincluding those belonging to parentsÑcharge in a neutral zone like the kitchen overnight.
+                                </p>
+                                <ul className="space-y-3">
+                                    <li className="flex items-center gap-3 text-sm text-slate-400">
+                                        <CheckCircle size={16} className="text-emerald-500" /> Protecting Sleep (No doomscrolling)
+                                    </li>
+                                    <li className="flex items-center gap-3 text-sm text-slate-400">
+                                        <CheckCircle size={16} className="text-emerald-500" /> Modeling Integrity (Parents too!)
+                                    </li>
+                                    <li className="flex items-center gap-3 text-sm text-slate-400">
+                                        <CheckCircle size={16} className="text-emerald-500" /> Creating a "Digital Sabbath"
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </Section>
+
+                    {/* --- SECTION 5: LENT 2026 --- */}
+                    <Section id="lent">
+                        <div className="text-center mb-16">
+                            <span className="bg-indigo-100 text-indigo-700 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide mb-4 inline-block">Feb 18 Ð April 2</span>
+                            <h2 className="text-4xl font-bold text-slate-800">Lent 2026: The 40-Day Brain Reset</h2>
+                            <p className="text-xl text-slate-500 mt-4">Trade the Scroll for the Soul.</p>
+                        </div>
+
+                        <div className="relative border-l-4 border-indigo-200 ml-4 md:ml-0 md:pl-0 space-y-12">
+                            {/* Week 1 */}
+                            <div className="relative md:grid md:grid-cols-5 items-start">
+                                <div className="hidden md:block col-span-1 text-right pr-8 pt-2">
+                                    <span className="font-bold text-indigo-600 block">Week 1</span>
+                                    <span className="text-xs text-slate-500">Feb 18Ð24</span>
+                                </div>
+                                <div className="absolute -left-3 md:left-auto md:relative md:col-span-4 pl-8 md:pl-8">
+                                    <div className="absolute -left-[21px] md:-left-[9px] top-2 w-4 h-4 rounded-full bg-indigo-600 border-4 border-white shadow"></div>
+                                    <h3 className="text-xl font-bold text-slate-800">The Detox</h3>
+                                    <p className="text-slate-600 mt-2 mb-3">Expect irritability as the see-saw tilts toward pain. Your brain is panicking without its hits.</p>
+                                    <div className="bg-white p-4 rounded-lg border border-slate-200 inline-block shadow-sm">
+                                        <strong className="text-indigo-600 uppercase text-xs block mb-1">Focus: Silence</strong>
+                                        <p className="text-sm italic text-slate-500">"It is good that one should wait quietly..." - Lam 3:26</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Week 2 */}
+                            <div className="relative md:grid md:grid-cols-5 items-start">
+                                <div className="hidden md:block col-span-1 text-right pr-8 pt-2">
+                                    <span className="font-bold text-indigo-600 block">Week 2</span>
+                                    <span className="text-xs text-slate-500">Feb 25ÐMar 3</span>
+                                </div>
+                                <div className="absolute -left-3 md:left-auto md:relative md:col-span-4 pl-8 md:pl-8">
+                                    <div className="absolute -left-[21px] md:-left-[9px] top-2 w-4 h-4 rounded-full bg-indigo-600 border-4 border-white shadow"></div>
+                                    <h3 className="text-xl font-bold text-slate-800">Analog Anchors</h3>
+                                    <p className="text-slate-600 mt-2 mb-3">Boredom is a sign of healing. Replace screens with "slow" joys.</p>
+                                    <div className="bg-white p-4 rounded-lg border border-slate-200 inline-block shadow-sm">
+                                        <strong className="text-indigo-600 uppercase text-xs block mb-1">Focus: Connection</strong>
+                                        <p className="text-sm italic text-slate-500">Phone-free meals & eye contact.</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Week 3 */}
+                            <div className="relative md:grid md:grid-cols-5 items-start">
+                                <div className="hidden md:block col-span-1 text-right pr-8 pt-2">
+                                    <span className="font-bold text-indigo-600 block">Week 3</span>
+                                    <span className="text-xs text-slate-500">Mar 4Ð10</span>
+                                </div>
+                                <div className="absolute -left-3 md:left-auto md:relative md:col-span-4 pl-8 md:pl-8">
+                                    <div className="absolute -left-[21px] md:-left-[9px] top-2 w-4 h-4 rounded-full bg-indigo-600 border-4 border-white shadow"></div>
+                                    <h3 className="text-xl font-bold text-slate-800">Mental Clarity</h3>
+                                    <p className="text-slate-600 mt-2 mb-3">Dopamine receptors are becoming sensitive again. The fog lifts.</p>
+                                    <div className="bg-white p-4 rounded-lg border border-slate-200 inline-block shadow-sm">
+                                        <strong className="text-indigo-600 uppercase text-xs block mb-1">Focus: Scripture</strong>
+                                        <p className="text-sm italic text-slate-500">First 15 minutes of the day in the Word.</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                             {/* Week 4 */}
+                             <div className="relative md:grid md:grid-cols-5 items-start">
+                                <div className="hidden md:block col-span-1 text-right pr-8 pt-2">
+                                    <span className="font-bold text-indigo-600 block">Week 4</span>
+                                    <span className="text-xs text-slate-500">Mar 11Ð17</span>
+                                </div>
+                                <div className="absolute -left-3 md:left-auto md:relative md:col-span-4 pl-8 md:pl-8">
+                                    <div className="absolute -left-[21px] md:-left-[9px] top-2 w-4 h-4 rounded-full bg-indigo-600 border-4 border-white shadow"></div>
+                                    <h3 className="text-xl font-bold text-slate-800">The New Normal</h3>
+                                    <p className="text-slate-600 mt-2 mb-3">Your prefrontal cortex (Mentor) is getting stronger. Set boundaries.</p>
+                                    <div className="bg-white p-4 rounded-lg border border-slate-200 inline-block shadow-sm">
+                                        <strong className="text-indigo-600 uppercase text-xs block mb-1">Focus: Discernment</strong>
+                                        <p className="text-sm italic text-slate-500">"Put off the old self... be renewed." - Eph 4</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </Section>
+
+                    {/* --- SECTION 6: THE NEW NORMAL (6 ESSENTIALS) --- */}
+                    <Section id="essentials" className="bg-indigo-50">
+                        <div className="text-center mb-12">
+                            <h2 className="text-4xl font-bold text-slate-800 mb-4">The New Normal</h2>
+                            <p className="text-lg text-slate-600">Living the 6 Essentials of a "Curtain-Free" Life.</p>
+                        </div>
+
+                        <div className="flex flex-col md:flex-row gap-8 bg-white rounded-2xl shadow-xl overflow-hidden min-h-[400px]">
+                            {/* Tabs */}
+                            <div className="md:w-1/3 bg-slate-900 text-slate-300">
+                                {essentials.map((item, idx) => (
+                                    <button 
+                                        key={idx}
+                                        onClick={() => setActiveEssential(idx)}
+                                        className={`w-full text-left px-6 py-5 border-b border-slate-800 flex items-center justify-between transition-colors ${activeEssential === idx ? 'bg-indigo-600 text-white' : 'hover:bg-slate-800'}`}
+                                    >
+                                        <span className="font-bold text-lg">{item.title}</span>
+                                        {activeEssential === idx && <ArrowRight size={18} />}
+                                    </button>
+                                ))}
+                            </div>
+                            
+                            {/* Content */}
+                            <div className="md:w-2/3 p-8 md:p-12 flex flex-col justify-center">
+                                <div className="inline-flex items-center gap-2 text-indigo-600 font-bold mb-4 uppercase tracking-wider text-sm">
+                                    {essentials[activeEssential].icon} The Shift
+                                </div>
+                                <h3 className="text-2xl md:text-3xl font-bold text-slate-800 mb-2">
+                                    {essentials[activeEssential].shift}
+                                </h3>
+                                <div className="h-1 w-20 bg-emerald-500 mb-6 rounded-full"></div>
+                                <p className="text-lg text-slate-600 leading-relaxed">
+                                    {essentials[activeEssential].desc}
+                                </p>
+                            </div>
+                        </div>
+                    </Section>
+
+                    {/* --- FOOTER --- */}
+                    <footer className="bg-slate-900 text-slate-400 py-16 px-4 border-t border-slate-800">
+                        <div className="max-w-4xl mx-auto text-center space-y-6">
+                            <h3 className="text-2xl font-bold text-white">Your Journey Forward</h3>
+                            <p className="max-w-xl mx-auto">
+                                Living a renewed life isn't about perfection; it's about participation. The curtains of your old life are falling away, replaced by the light and freedom of a life lived fully in Christ.
+                            </p>
+                            <div className="pt-8 flex justify-center">
+                                <img src="grace-logo-color (1).png" alt="Grace Community Church" className="h-10 opacity-80" />
+                            </div>
+                            <p className="text-sm">© 2026 Grace Community Church. All rights reserved.</p>
+                        </div>
+                    </footer>
+
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
